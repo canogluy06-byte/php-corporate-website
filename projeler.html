@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#15171c">
+<title>Tüm Projelerimiz — ACME Mühendislik</title>
+<meta name="description" content="Acme Mühendislik'in tamamladığı 34 proje ve devam eden işleri: hastaneler, stadyumlar, trafo merkezleri, toplu konutlar ve daha fazlası.">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+/* bu sayfaya özel: 3D yok, hafif ve hızlı; düzen style.css'ten gelir */
+.pgrid .dcard{opacity:0;transform:translateY(30px);animation:pin .7s ease forwards}
+@keyframes pin{to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+
+<!-- ==================== NAV ==================== -->
+<header id="header" class="solid">
+  <a href="index.html" class="brand" aria-label="Acme Mühendislik Anasayfa">
+    <img src="img/logo.png" alt="ACME Mühendislik">
+  </a>
+  <nav class="nav-desk" aria-label="Ana gezinme">
+    <a href="index.html">Anasayfa</a>
+    <a href="index.html#hakkimizda">Hakkımızda</a>
+    <a href="index.html#hizmetler">Hizmetlerimiz</a>
+    <a href="sahadan-kareler.html">Sahadan Kareler</a>
+    <a href="index.html#iletisim">İletişim</a>
+    <a href="index.html#iletisim" class="nav-cta">Teklif Al</a>
+  </nav>
+  <button class="burger" id="burger" aria-label="Menüyü aç/kapat" aria-controls="mMenu" aria-expanded="false"><span></span><span></span><span></span></button>
+</header>
+
+<nav class="m-menu" id="mMenu" aria-label="Mobil gezinme">
+  <a href="index.html"><small>01</small> Anasayfa</a>
+  <a href="index.html#hakkimizda"><small>02</small> Hakkımızda</a>
+  <a href="index.html#hizmetler"><small>03</small> Hizmetlerimiz</a>
+  <a href="sahadan-kareler.html"><small>04</small> Sahadan Kareler</a>
+  <a href="index.html#iletisim"><small>05</small> İletişim</a>
+</nav>
+
+<main>
+  <!-- ==================== BAŞLIK ==================== -->
+  <div class="page-head">
+    <div class="wrap">
+      <a href="index.html#isler" class="back-link">← Anasayfaya Dön</a>
+      <div class="tag">Proje Arşivi</div>
+      <h1 class="h2">Tüm <span class="gd">Projelerimiz</span></h1>
+      <p class="lead">Kuruluşumuzdan bugüne tamamladığımız işler ve hâlen sahada yürüttüğümüz projeler — stadyumlardan hastanelere, trafo merkezlerinden toplu konutlara.</p>
+    </div>
+  </div>
+
+  <!-- ==================== DEVAM EDEN ==================== -->
+  <section style="padding-top:4vh">
+    <div class="wrap">
+      <div class="tag">Devam Eden İşler</div>
+      <div class="pgrid" id="ongoingGrid"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAMAMLANAN ==================== -->
+  <section>
+    <div class="wrap">
+      <div class="tag">Tamamlanan Projeler</div>
+      <div class="pgrid" id="worksGrid"></div>
+    </div>
+  </section>
+</main>
+
+<!-- ==================== FOOTER ==================== -->
+<footer>
+  <div class="f-bot">
+    <p>© 2026 Acme Mühendislik — Tüm hakları saklıdır.</p>
+    <p><a href="index.html" style="color:var(--amber)">acme.com.tr Anasayfa</a></p>
+  </div>
+</footer>
+
+<!-- WhatsApp Hattı -->
+<a class="wa" href="https://wa.me/905313996689" target="_blank" rel="noopener" aria-label="WhatsApp Hattı">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+  <span>WhatsApp Hattı</span>
+</a>
+
+<script src="js/data.js"></script>
+<script>
+/* sayfaya özel hafif render — önce api.php (veritabanı), yoksa statik veri */
+(async function(){
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  let D = window.ACME || { works:[], ongoing:[] };
+  try {
+    const r = await fetch('api.php', { cache:'no-store' });
+    const j = await r.json();
+    if (j && j.ok && Array.isArray(j.works) && j.works.length) D = j;
+  } catch (e) { /* VT yok: statik veri */ }
+
+  const card = (p, live, i) => `
+    <div class="dcard" style="animation-delay:${Math.min(i*60, 600)}ms">
+      <img src="img/${esc(p.img)}" alt="${esc(p.t)}" loading="lazy" decoding="async">
+      ${live ? '<span class="live"><i></i> Devam Ediyor</span>' : ''}
+      <div class="dcard-info"><small>${esc(p.c)}</small><h3>${esc(p.t)}</h3></div>
+    </div>`;
+
+  document.getElementById('ongoingGrid').innerHTML =
+    D.ongoing.map((p,i)=>card(p, true, i)).join('');
+  document.getElementById('worksGrid').innerHTML =
+    D.works.map((p,i)=>card(p, false, i)).join('');
+
+  /* mobil menü */
+  document.getElementById('burger').addEventListener('click', function(){
+    const acik = this.classList.toggle('x');
+    document.getElementById('mMenu').classList.toggle('open', acik);
+    this.setAttribute('aria-expanded', acik ? 'true' : 'false');
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#15171c">
+<title>Sahadan Kareler — ACME Mühendislik</title>
+<meta name="description" content="Acme Mühendislik sahadan kareler: mühendislerimizin şantiyeden çektiği gerçek fotoğraflar; panolar, hatlar ve tamamlanan tesisler.">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=10">
+<style>
+/* bu sayfaya özel: 3D yok, hafif ve hızlı; düzen style.css'ten gelir */
+.gal-grid{margin-top:clamp(1.5rem,5vh,3rem)}
+.gal{opacity:0;transform:translateY(28px);animation:pin .7s ease forwards}
+@keyframes pin{to{opacity:1;transform:translateY(0)}}
+.field-empty{margin-top:3rem;padding:3rem 1.5rem;text-align:center;color:var(--mut);
+  border:1px dashed var(--line);border-radius:1rem;background:var(--panel)}
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+
+<!-- ==================== NAV ==================== -->
+<header id="header" class="solid">
+  <a href="index.html" class="brand" aria-label="Acme Mühendislik Anasayfa">
+    <img src="img/logo.png" alt="ACME Mühendislik">
+  </a>
+  <nav class="nav-desk" aria-label="Ana gezinme">
+    <a href="index.html">Anasayfa</a>
+    <a href="index.html#hakkimizda">Hakkımızda</a>
+    <a href="projeler.html">Projeler</a>
+    <a href="sahadan-kareler.html">Sahadan Kareler</a>
+    <a href="index.html#iletisim">İletişim</a>
+    <a href="index.html#iletisim" class="nav-cta">Teklif Al</a>
+  </nav>
+  <button class="burger" id="burger" aria-label="Menüyü aç/kapat" aria-controls="mMenu" aria-expanded="false"><span></span><span></span><span></span></button>
+</header>
+
+<nav class="m-menu" id="mMenu" aria-label="Mobil gezinme">
+  <a href="index.html"><small>01</small> Anasayfa</a>
+  <a href="index.html#hakkimizda"><small>02</small> Hakkımızda</a>
+  <a href="projeler.html"><small>03</small> Projeler</a>
+  <a href="sahadan-kareler.html"><small>04</small> Sahadan Kareler</a>
+  <a href="index.html#iletisim"><small>05</small> İletişim</a>
+</nav>
+
+<main>
+  <!-- ==================== BAŞLIK ==================== -->
+  <div class="page-head">
+    <div class="wrap">
+      <a href="index.html" class="back-link">← Anasayfaya Dön</a>
+      <div class="tag">Sahadan Kareler</div>
+      <h1 class="h2">Render değil, <span class="gd">gerçek saha</span></h1>
+      <p class="lead">Mühendislerimizin şantiyeden çektiği gerçek fotoğraflar; devreye alınan panolar,
+      çekilen hatlar ve tamamlanan tesisler. Büyütmek için bir kareye tıklayın.</p>
+    </div>
+  </div>
+
+  <!-- ==================== GALERİ ==================== -->
+  <section style="padding-top:2vh">
+    <div class="wrap">
+      <div class="gal-grid" id="galGrid"></div>
+      <div class="field-empty" id="galBos" hidden>Bu bölüm için henüz kare eklenmedi.
+        Yönetim panelinden (admin.php → Sahadan Kareler) fotoğraf ekleyebilirsiniz.</div>
+    </div>
+  </section>
+</main>
+
+<!-- ==================== FOOTER ==================== -->
+<footer>
+  <div class="f-bot">
+    <p>© 2026 Acme Mühendislik — Tüm hakları saklıdır.</p>
+    <p><a href="index.html" style="color:var(--amber)">acme.com.tr Anasayfa</a></p>
+  </div>
+</footer>
+
+<!-- Lightbox -->
+<div class="lb" id="lightbox" role="dialog" aria-modal="true" aria-label="Sahadan kare görüntüleyici">
+  <img src="" alt="Sahadan kare">
+  <div class="lb-cap"></div>
+  <button class="lb-x" aria-label="Kapat">✕</button>
+  <button class="lb-prev" aria-label="Önceki">‹</button>
+  <button class="lb-next" aria-label="Sonraki">›</button>
+</div>
+
+<!-- WhatsApp Hattı -->
+<a class="wa" href="https://wa.me/905313996689" target="_blank" rel="noopener" aria-label="WhatsApp Hattı">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+  <span>WhatsApp Hattı</span>
+</a>
+
+<script src="js/data.js?v=10"></script>
+<script>
+/* sayfaya özel hafif render — önce api.php (veritabanı), yoksa statik veri */
+(async function(){
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  let D = window.ACME || { gallery:[] };
+  try {
+    const r = await fetch('api.php', { cache:'no-store' });
+    const j = await r.json();
+    if (j && j.ok && Array.isArray(j.gallery)) D = j;
+  } catch (e) { /* VT yok: statik veri */ }
+
+  const G = Array.isArray(D.gallery) ? D.gallery : [];
+  const grid = document.getElementById('galGrid');
+  if (!G.length){
+    document.getElementById('galBos').hidden = false;
+  } else {
+    grid.innerHTML = G.map((g,i)=>`
+      <div class="gal" data-lb="${i}" style="animation-delay:${Math.min(i*55,600)}ms">
+        <img src="img/${esc(g.img)}" alt="${esc(g.cap)}" loading="lazy" decoding="async">
+        <span>${esc(g.cap)}</span>
+      </div>`).join('');
+  }
+
+  /* lightbox */
+  const lb = document.getElementById('lightbox');
+  const img = lb.querySelector('img'), cap = lb.querySelector('.lb-cap');
+  let cur = 0;
+  const show = i => { if(!G.length) return; cur=(i+G.length)%G.length; img.src='img/'+G[cur].img; cap.textContent=G[cur].cap; };
+  grid.addEventListener('click', e=>{ const g=e.target.closest('[data-lb]'); if(g){ show(+g.dataset.lb); lb.classList.add('open'); }});
+  lb.querySelector('.lb-x').addEventListener('click', ()=>lb.classList.remove('open'));
+  lb.querySelector('.lb-prev').addEventListener('click', ()=>show(cur-1));
+  lb.querySelector('.lb-next').addEventListener('click', ()=>show(cur+1));
+  lb.addEventListener('click', e=>{ if(e.target===lb) lb.classList.remove('open'); });
+  addEventListener('keydown', e=>{
+    if(!lb.classList.contains('open')) return;
+    if(e.key==='Escape') lb.classList.remove('open');
+    if(e.key==='ArrowLeft') show(cur-1);
+    if(e.key==='ArrowRight') show(cur+1);
+  });
+
+  /* mobil menü */
+  document.getElementById('burger').addEventListener('click', function(){
+    const acik = this.classList.toggle('x');
+    document.getElementById('mMenu').classList.toggle('open', acik);
+    this.setAttribute('aria-expanded', acik ? 'true' : 'false');
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#15171c">
+<title>ACME Mühendislik — Elektrik Taahhütte Güvenin ve Kalitenin Adı</title>
+<meta name="description" content="Acme Mühendislik — elektrik taahhüt, elektrik proje çizimi, reaktif güç kompanzasyonu ve YG trafo işletme-bakım sorumluluğu. Ankara merkezli, Türkiye genelinde hizmet.">
+<meta property="og:title" content="ACME Mühendislik">
+<meta property="og:description" content="Elektrik taahhütte güvenin ve kalitenin adı.">
+<meta property="og:image" content="img/kurumsal-duvar.png">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=13">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mail@example.com/dist/lenis.min.js"></script>
+</head>
+<body class="lock">
+
+<!-- Ortak SVG tanımları: şimşek sembolü -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="boltGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffcf5c"/>
+      <stop offset=".55" stop-color="#ffa620"/>
+      <stop offset="1" stop-color="#ff8a00"/>
+    </linearGradient>
+    <path id="boltPath" d="M14.5 0 L1.5 16.5 L8.5 16.5 L6 30 L20.5 11.5 L12.5 11.5 Z" fill="url(#boltGrad)"/>
+  </defs>
+</svg>
+
+<div id="progress"></div>
+<div class="grain"></div>
+<div class="vignette"></div>
+
+<!-- ==================== INTRO: GÜR⚡EM yıldırım çarpması ==================== -->
+<div id="loader">
+  <div class="ld-flash"></div>
+  <div class="ld-spot"></div>
+  <div class="ld-pool"></div>
+  <div class="ld-stage">
+    <div class="ld-logowrap">
+      <svg class="ld-strike" viewBox="0 0 100 300" preserveAspectRatio="none" aria-hidden="true">
+        <path pathLength="100" d="M55 0 L40 85 L63 96 L44 185 L66 196 L50 300"/>
+      </svg>
+      <img class="ld-img" src="img/logo.png" alt="ACME Mühendislik">
+      <span class="ld-sparks" id="ldSparks"></span>
+    </div>
+    <div class="ld-rule"></div>
+  </div>
+</div>
+
+<!-- 3D sahne: "Öze Yolculuk" — tel demeti → stüdyo kablosu → katman soyulması → saf bakır -->
+<canvas id="webgl"></canvas>
+
+<!-- Hikâye yazıları (3D yolculukla senkron, scene.js kontrol eder) -->
+<div id="storyLayer" aria-hidden="true">
+  <div class="story-cap sc-left" id="cap2">
+    <small>1. Katman — Dış Kılıf</small>
+    <b>Altyapı ve Taahhüt</b>
+    <span>Dış etkenlere karşı koruma ve sağlamlık</span>
+  </div>
+  <div class="story-cap sc-right" id="cap3">
+    <small>2. Katman — Çelik Zırh</small>
+    <b>Pano ve Güvenlik Sistemleri</b>
+    <span>Sistemin koruma kalkanı</span>
+  </div>
+  <div class="story-cap sc-left" id="cap4">
+    <small>3. Katman — İç Yalıtım</small>
+    <b>Mühendislik ve Projelendirme</b>
+    <span>Sistemin zekâsı ve ayrımı</span>
+  </div>
+  <div class="story-cap sc-center" id="cap5">
+    <small>Saf Güç</small>
+    <b>Acme: Çözümün ve<br>Enerjinin Ta Kendisi</b>
+  </div>
+</div>
+
+<!-- ==================== NAV ==================== -->
+<header id="header">
+  <!-- Üst şerit: iletişim + sosyal + dil -->
+  <div class="topbar">
+    <div class="topbar-l">
+      <a href="tel:+905313996689"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.4 0 .8-.3 1l-2.2 2.2Z"/></svg><span>05XX XXX XX XX</span></a>
+      <a href="mailto:mail@example.com"><svg class="tb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm9 7 8-5H4l8 5Zm0 2L4 9v8h16V9l-8 5Z"/></svg><span>mail@example.com</span></a>
+    </div>
+    <div class="topbar-r">
+      <div class="lang" role="group" aria-label="Dil / Language">
+        <button type="button" class="lang-btn is-on" data-lang="tr" aria-pressed="true"><img class="flag" src="img/flags/tr.jpg" alt="" width="22" height="15" loading="lazy"> TR</button>
+        <span class="lang-sep">|</span>
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="false"><img class="flag" src="img/flags/gb.jpg" alt="" width="22" height="15" loading="lazy"> EN</button>
+      </div>
+      <a class="ig-link" href="https://www.instagram.com/acme_muhendislik/" target="_blank" rel="noopener" aria-label="Instagram: @acme_muhendislik">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.9.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.86s0 3.6-.07 4.86c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.9.07s-3.6 0-4.86-.07c-1.17-.05-1.8-.25-2.23-.41a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23C2.21 15.6 2.2 15.2 2.2 12s0-3.6.07-4.86c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41C8.4 2.21 8.8 2.2 12 2.2Zm0 1.8c-3.15 0-3.52.01-4.76.07-.9.04-1.38.19-1.7.32-.43.16-.73.36-1.05.68-.32.32-.52.62-.68 1.05-.13.32-.28.8-.32 1.7-.06 1.24-.07 1.6-.07 4.76s.01 3.52.07 4.76c.04.9.19 1.38.32 1.7.16.43.36.73.68 1.05.32.32.62.52 1.05.68.32.13.8.28 1.7.32 1.24.06 1.6.07 4.76.07s3.52-.01 4.76-.07c.9-.04 1.38-.19 1.7-.32.43-.16.73-.36 1.05-.68.32-.32.52-.62.68-1.05.13-.32.28-.8.32-1.7.06-1.24.07-1.6.07-4.76s-.01-3.52-.07-4.76c-.04-.9-.19-1.38-.32-1.7a2.8 2.8 0 0 0-.68-1.05 2.8 2.8 0 0 0-1.05-.68c-.32-.13-.8-.28-1.7-.32C15.52 4.01 15.15 4 12 4Zm0 3.06A4.94 4.94 0 1 1 12 17a4.94 4.94 0 0 1 0-9.88Zm0 1.8a3.14 3.14 0 1 0 0 6.28 3.14 3.14 0 0 0 0-6.28Zm5.14-.62a1.15 1.15 0 1 1-2.3 0 1.15 1.15 0 0 1 2.3 0Z"/></svg>
+      </a>
+    </div>
+  </div>
+  <!-- Ana şerit: logo + menü -->
+  <div class="mainbar">
+    <a href="#top" class="brand" aria-label="Acme Mühendislik Anasayfa">
+      <img src="img/logo.png" alt="ACME Mühendislik">
+    </a>
+    <nav class="nav-desk" aria-label="Ana gezinme">
+      <a href="#hakkimizda" data-i18n="nav.about">Hakkımızda</a>
+      <a href="#hizmetler" data-i18n="nav.services">Hizmetlerimiz</a>
+      <a href="#faaliyet" data-i18n="nav.fields">Faaliyet Alanları</a>
+      <a href="#referanslar" data-i18n="nav.refs">Referanslarımız</a>
+      <a href="#isler" data-i18n="nav.works">Yapılan İşler</a>
+      <a href="sahadan-kareler.html" data-galeri data-i18n="nav.field">Sahadan Kareler</a>
+      <a href="#iletisim" data-i18n="nav.contact">İletişim</a>
+      <a href="#iletisim" class="nav-cta" data-i18n="nav.cta">Teklif Al</a>
+    </nav>
+    <button class="burger" id="burger" aria-label="Menüyü aç/kapat" aria-controls="mMenu" aria-expanded="false"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<nav class="m-menu" id="mMenu" aria-label="Mobil gezinme">
+  <a href="#top"><small>01</small> <span data-i18n="nav.home">Anasayfa</span></a>
+  <a href="#hakkimizda"><small>02</small> <span data-i18n="nav.about">Hakkımızda</span></a>
+  <a href="#hizmetler"><small>03</small> <span data-i18n="nav.services">Hizmetlerimiz</span></a>
+  <a href="#faaliyet"><small>04</small> <span data-i18n="nav.fields">Faaliyet Alanları</span></a>
+  <a href="#referanslar"><small>05</small> <span data-i18n="nav.refs">Referanslarımız</span></a>
+  <a href="#isler"><small>06</small> <span data-i18n="nav.works">Yapılan İşler</span></a>
+  <a href="sahadan-kareler.html" data-galeri><small>07</small> <span data-i18n="nav.field">Sahadan Kareler</span></a>
+  <a href="#iletisim"><small>08</small> <span data-i18n="nav.contact">İletişim</span></a>
+</nav>
+
+<main id="main">
+
+  <!-- ==================== HERO ==================== -->
+  <section class="hero" id="top">
+    <div class="hero-over" data-hero-fade data-i18n="hero.over">Acme Mühendislik</div>
+    <h1 class="hero-title">
+      <span class="row2 split-chars plain" data-i18n="hero.l1">Elektrik Taahhütte</span>
+      <span class="row2 split-chars glow" data-i18n="hero.l2">Güvenin ve Kalitenin Adı</span>
+    </h1>
+    <p class="hero-sub" data-hero-fade data-i18n="hero.sub">
+      Konutlardan hastanelere, askeri yapılardan sanayi tesislerine —
+      Türkiye genelinde yüksek standartlarda elektrik altyapıları kuruyoruz.
+    </p>
+    <div class="hero-btns" data-hero-fade>
+      <a href="#isler" class="btn-main"><span data-i18n="hero.btn1">Projelerimiz ↗</span></a>
+      <a href="#iletisim" class="btn-line"><span data-i18n="hero.btn2">Teklif Alın</span></a>
+    </div>
+  </section>
+
+  <!-- ==================== MARQUEE ==================== -->
+  <div class="mq" aria-hidden="true">
+    <div class="mq-track" id="mqTrack">
+      <span>Elektrik Taahhüt <svg class="bolt" viewBox="0 0 22 30"><use href="#boltPath"/></svg></span>
+      <span>Elektrik Proje Çizimi <svg class="bolt" viewBox="0 0 22 30"><use href="#boltPath"/></svg></span>
+      <span>Reaktif Güç Kompanzasyon <svg class="bolt" viewBox="0 0 22 30"><use href="#boltPath"/></svg></span>
+      <span>YG Trafo İşletme &amp; Bakım <svg class="bolt" viewBox="0 0 22 30"><use href="#boltPath"/></svg></span>
+    </div>
+  </div>
+
+  <!-- ==================== HAKKIMIZDA ==================== -->
+  <section id="hakkimizda">
+    <div class="wrap">
+      <div class="tag" data-reveal data-i18n="about.tag">Hakkımızda</div>
+      <h2 class="h2" data-reveal data-i18n-html="about.title">Biz <span class="gd">Kimiz?</span></h2>
+      <div class="about-grid">
+        <div>
+          <p class="stmt-txt" id="stmtTxt">
+            Acme Mühendislik, <span class="hl">Erhan Alıcı ve Memiş Acar</span> ortaklığında
+            kurulmuş olup, köklü tecrübesi ve uzman kadrosuyla mühendislik sektöründe
+            <span class="hl">güvenin simgesi</span> olmaya devam etmektedir.
+          </p>
+          <p class="about-note" data-reveal data-i18n="about.note1">
+            Bugün Türkiye'nin dört bir yanında, 30'dan fazla kurumsal iş ortağımızla birlikte;
+            konut projelerinden tam teşekküllü hastanelere, askerî yapılardan yüksek kapasiteli
+            sanayi tesislerine, modern stadyumlardan kritik trafo merkezlerine uzanan geniş bir
+            yelpazede büyük ölçekli ve nitelikli projelere imza atıyoruz.
+          </p>
+          <p class="about-note" data-reveal data-i18n="about.note2">
+            Sektördeki birikimimizi yenilikçi mühendislik çözümleriyle harmanlayarak, her
+            projede güvenilirlik, kalite ve sürdürülebilirliği ilke ediniyoruz.
+          </p>
+          <div class="values" data-reveal>
+            <span class="chip">Güvenilirlik</span>
+            <span class="chip">Kalite Odaklılık</span>
+            <span class="chip">Mühendislik Disiplini</span>
+            <span class="chip">İş Sağlığı ve Güvenliği</span>
+            <span class="chip">Müşteri Memnuniyeti</span>
+          </div>
+        </div>
+        <div class="about-img" data-reveal>
+          <img src="img/kurumsal-duvar.png" alt="Acme Mühendislik Kurumsal" loading="lazy">
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat" data-reveal><b data-count="30">0</b><span data-i18n="stat.exp">Yıllık Deneyim</span></div>
+        <div class="stat" data-reveal><b data-count="40">0</b><span data-i18n="stat.proj">Tamamlanan Proje</span></div>
+        <div class="stat" data-reveal><b data-count="30">0</b><span data-i18n="stat.partner">Kurumsal İş Ortağı</span></div>
+        <div class="stat" data-reveal><b>7/24</b><span data-i18n="stat.support">Teknik Destek</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== HİZMETLERİMİZ ==================== -->
+  <section id="hizmetler">
+    <div class="wrap">
+      <div class="tag" data-reveal>Hizmetlerimiz</div>
+      <h2 class="h2" data-reveal>Uçtan Uca <span class="gd">Elektrik Mühendisliği</span></h2>
+
+      <!-- Satıra tıklayınca detay paneli alta doğru açılır -->
+      <div class="rows">
+        <div class="rowitem" data-reveal role="button" tabindex="0" aria-expanded="false">
+          <span class="r-num">/01</span>
+          <h3 class="r-title">Elektrik Taahhüt</h3>
+          <p class="r-desc">Konut, ticari, kamu ve endüstriyel yapılarda kuvvetli &amp; zayıf akım tesisatlarının anahtar teslim kurulumu.</p>
+          <div class="r-arrow" aria-hidden="true">↗</div>
+          <div class="r-panel">
+            <div class="r-panel-in">
+              <p>Şantiye elektriğinden kalıcı enerjiye kadar tüm süreci tek elden yürütüyoruz:
+              kuvvetli ve zayıf akım tesisatı, ana-tali pano montajı, kablo tavası ve busbar
+              hatları, aydınlatma, topraklama-paratoner ve jeneratör altyapısı. Teslimat öncesi
+              test ve devreye alma işlemleri mühendis gözetiminde tamamlanır.</p>
+              <div class="r-projs">
+                <small>Bu kapsamda yaptığımız işlerden:</small>
+                <span class="chip">Manisa 1100 Konut</span>
+                <span class="chip">Şereflikoçhisar Devlet Hastanesi</span>
+                <span class="chip">Eryaman 2. Etap 1204 Konut</span>
+                <span class="chip">Muş 500 Yataklı Devlet Hastanesi</span>
+              </div>
+              <div class="r-cta">
+                <a class="btn-sm btn-sm-line" href="projeler.html">Tüm Projeler ↗</a>
+                <a class="btn-sm btn-sm-main" href="#iletisim">Teklif Al</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rowitem" data-reveal role="button" tabindex="0" aria-expanded="false">
+          <span class="r-num">/02</span>
+          <h3 class="r-title">Elektrik Proje Çizimi</h3>
+          <p class="r-desc">Yönetmeliklere tam uyumlu, onaya hazır elektrik projeleri; pano, kolon şeması ve aydınlatma tasarımı.</p>
+          <div class="r-arrow" aria-hidden="true">↗</div>
+          <div class="r-panel">
+            <div class="r-panel-in">
+              <p>Mimari projeye ve yürürlükteki yönetmeliklere tam uyumlu, onaya hazır uygulama
+              projeleri hazırlıyoruz: yük analizi ve kolon şeması, pano yerleşimi, aydınlatma
+              ve priz tesisatı, zayıf akım (yangın algılama, CCTV, data) projelendirmesi.
+              Revizyon ve as-built çizimleri de sürece dâhildir.</p>
+              <div class="r-cta">
+                <a class="btn-sm btn-sm-main" href="#iletisim">Teklif Al</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rowitem" data-reveal role="button" tabindex="0" aria-expanded="false">
+          <span class="r-num">/03</span>
+          <h3 class="r-title">Reaktif Güç Kompanzasyon ile Enerji Verimliliği</h3>
+          <p class="r-desc">Reaktif ceza bedellerini önleyen, enerji verimliliğini artıran akıllı kompanzasyon sistemleri kurulumu ve takibi.</p>
+          <div class="r-arrow" aria-hidden="true">↗</div>
+          <div class="r-panel">
+            <div class="r-panel-in">
+              <p>Tesisin tüketim profilini analiz edip doğru kademelendirilmiş kompanzasyon
+              panoları kuruyoruz. Reaktif ceza sınırlarını sürekli izliyor, kondansatör ve
+              sürücü bakımlarını periyodik olarak yapıyoruz. Sonuç: faturada ceza kaleminin
+              sıfırlanması ve şebekenin daha verimli kullanımı.</p>
+              <div class="r-cta">
+                <a class="btn-sm btn-sm-main" href="#iletisim">Teklif Al</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rowitem" data-reveal role="button" tabindex="0" aria-expanded="false">
+          <span class="r-num">/04</span>
+          <h3 class="r-title">YG Trafo İşletme ve Bakım Sorumluluğu</h3>
+          <p class="r-desc">Yüksek gerilim trafo merkezlerinin yetkili mühendis sorumluluğunda işletmesi ve periyodik bakımı.</p>
+          <div class="r-arrow" aria-hidden="true">↗</div>
+          <div class="r-panel">
+            <div class="r-panel-in">
+              <p>Yüksek gerilim trafo merkezlerinizin işletme sorumluluğunu yetkili elektrik
+              mühendislerimiz üstlenir. Periyodik bakım, yağ ve termal kontroller, koruma
+              röle testleri ve resmî raporlamalar düzenli olarak yapılır; arıza durumunda
+              7/24 müdahale edilir.</p>
+              <div class="r-cta">
+                <a class="btn-sm btn-sm-main" href="#iletisim">Teklif Al</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FAALİYET ALANLARI ==================== -->
+  <section id="faaliyet">
+    <div class="wrap">
+      <div class="tag" data-reveal data-i18n="fields.tag">Faaliyet Alanları</div>
+      <h2 class="h2" data-reveal data-i18n-html="fields.title">Yüksek Gerilimden <span class="gd">Zayıf Akıma</span></h2>
+      <p class="lead" data-reveal data-i18n="fields.lead">Yüksek gerilimden zayıf akıma kadar tüm elektrik sistemlerinde uçtan uca çözüm sunuyoruz.</p>
+      <div class="fields-grid">
+        <div class="field-card" data-reveal>
+          <div class="fc-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h7l-1 8 11-13h-7l0-7z"/></svg></div>
+          <h3 data-i18n="fields.weak">Zayıf Akım Sistemleri</h3>
+          <ul>
+            <li>Yangın Algılama Sistemleri</li>
+            <li>Telefon ve Data Sistemleri</li>
+            <li>Yapısal Kablolama</li>
+            <li>TV Sistemleri</li>
+            <li>Güvenlik ve CCTV Sistemleri</li>
+            <li>Genel Seslendirme ve Anons Sistemleri</li>
+            <li>Akıllı Bina Otomasyonları</li>
+            <li>Hastane Zayıf Akım Sistemleri</li>
+          </ul>
+        </div>
+        <div class="field-card" data-reveal>
+          <div class="fc-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M11 2 4 13h5v9l7-11h-5V2z"/></svg></div>
+          <h3 data-i18n="fields.strong">Kuvvetli Akım Sistemleri</h3>
+          <ul>
+            <li>Topraklama</li>
+            <li>Paratoner / Yıldırım Koruma</li>
+            <li>AG Pano</li>
+            <li>İç ve Dış Aydınlatma</li>
+            <li>Busbar Sistemi</li>
+            <li>Kuvvetli Akım Kablolama</li>
+            <li>Kompanzasyon</li>
+            <li>Kesintisiz Güç Kaynağı (UPS)</li>
+            <li>Jeneratör</li>
+          </ul>
+        </div>
+        <div class="field-card" data-reveal>
+          <div class="fc-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 0 1 5 5c0 2-1 3.2-2 4.2V13H9v-1.8C8 10.2 7 9 7 7a5 5 0 0 1 5-5zM9 15h6v2H9v-2zm1 3h4v2a2 2 0 0 1-4 0v-2z"/></svg></div>
+          <h3 data-i18n="fields.maint">İşletme ve Bakım</h3>
+          <ul>
+            <li>Zayıf Akım Elektrik Sistemleri Bakımı</li>
+            <li>Kuvvetli Akım Elektrik Sistemleri Bakımı</li>
+            <li>Orta ve Yüksek Gerilim Sistemleri Bakımı</li>
+            <li>Periyodik Kontrol ve Raporlama</li>
+            <li>7/24 Arıza Müdahale</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== REFERANSLARIMIZ ==================== -->
+  <section id="referanslar">
+    <div class="wrap">
+      <div class="tag" data-reveal data-i18n="refs.tag">Referanslarımız</div>
+      <h2 class="h2" data-reveal data-i18n-html="refs.title">Bize <span class="gd">Güvenenler</span></h2>
+      <p class="lead" data-reveal data-i18n="refs.lead">Kamudan özel sektöre, 30'dan fazla kurum ve firma projelerinde Acme Mühendislik'i tercih etti.</p>
+      <div class="ref-wall" id="refsWall"><!-- js/data.js → refs --></div>
+    </div>
+  </section>
+
+  <!-- ==================== YAPILAN İŞLER ==================== -->
+  <section class="h-wrap" id="isler">
+    <div class="h-head">
+      <div class="wrap">
+        <div class="tag" data-reveal data-i18n="works.tag">Yapılan İşler</div>
+        <h2 class="h2" data-reveal data-i18n-html="works.title">Öne Çıkan <span class="gd">Projelerimiz</span></h2>
+        <p class="lead" data-reveal data-i18n="works.lead">Stadyumlardan hastanelere, trafo merkezlerinden toplu konutlara — kaydırarak keşfedin →</p>
+      </div>
+    </div>
+    <div class="h-viewport" id="hView">
+      <div class="h-track" id="hTrack"><!-- js/data.js → works (featured) --></div>
+    </div>
+    <div class="wrap all-works-cta">
+      <a href="projeler.html" class="btn-line"><span data-i18n="works.all">Tüm Projeleri Görüntüle (34 Proje) ↗</span></a>
+    </div>
+  </section>
+
+  <!-- Sinema arası: çelik zırh çözülmesi net izlensin -->
+  <div class="scene-break" aria-hidden="true"></div>
+
+  <!-- ==================== DEVAM EDEN İŞLER ==================== -->
+  <section id="devam">
+    <div class="wrap">
+      <div class="tag" data-reveal data-i18n="ongoing.tag">Devam Eden İşler</div>
+      <h2 class="h2" data-reveal data-i18n-html="ongoing.title">Şu An <span class="gd">Sahadayız</span></h2>
+      <p class="lead" data-reveal data-i18n="ongoing.lead">Türkiye genelinde eş zamanlı yürüttüğümüz projeler.</p>
+      <div class="devam-grid" id="devamGrid"><!-- js/data.js → ongoing --></div>
+    </div>
+  </section>
+
+  <!-- Sinema arası: kablo saf bakıra iner — sahaya iniş -->
+  <div class="scene-break" aria-hidden="true"></div>
+
+  <!-- ==================== SAHADAN KARELER (erişim bandı) ==================== -->
+  <section id="sahadan" class="field-cta">
+    <div class="wrap">
+      <div class="field-inner" data-reveal>
+        <div class="tag" data-i18n="field.tag">Sahadan Kareler</div>
+        <h2 class="h2" data-i18n-html="field.title">Sahadan <span class="gd">Kareler</span></h2>
+        <p class="lead" data-i18n="field.lead">Mühendislerimizin şantiyeden çektiği gerçek fotoğraflar; devreye alınan
+        panolar, çekilen hatlar ve tamamlanan tesisler.</p>
+        <button type="button" class="btn-main" id="openGaleri" data-galeri data-i18n="field.btn"><span>Galeriyi Aç ⤢</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== İLETİŞİM ==================== -->
+  <section class="contact" id="iletisim">
+    <div class="wrap">
+      <div class="tag" style="justify-content:center;display:inline-flex" data-reveal data-i18n="contact.tag">İletişim</div>
+      <h2 class="c-big">
+        <span class="split-chars" data-i18n="contact.t1">Projenizi</span>
+        <span class="l2 split-chars" data-i18n="contact.t2">Konuşalım</span>
+      </h2>
+
+      <div class="c-grid">
+        <div class="c-cell" data-reveal><small data-i18n="contact.phone">Telefon</small><a href="tel:+905313996689">05XX XXX XX XX</a></div>
+        <div class="c-cell" data-reveal><small data-i18n="contact.email">E-posta</small><a href="mailto:mail@example.com">mail@example.com</a></div>
+        <div class="c-cell" data-reveal><small data-i18n="contact.addr">Adres</small><p>İvedikköy Mah. İvedik Cad.<br>No:245 D:35 Şahin Plaza<br>Yenimahalle / Ankara</p></div>
+        <div class="c-cell" data-reveal><small data-i18n="contact.hours">Çalışma Saatleri</small><p><span data-i18n="contact.days">Pazartesi – Cumartesi</span><br>08:30 – 18:30</p></div>
+      </div>
+
+      <!-- Form + harita yan yana: boşluk kalmaz -->
+      <div class="contact-flex">
+        <form class="form-wrap" id="contactForm" data-reveal>
+          <div class="f-row">
+            <div class="f-g"><input type="text" name="name" autocomplete="name" required><label data-i18n="form.name">Ad Soyad</label></div>
+            <div class="f-g"><input type="tel" name="phone" autocomplete="tel" inputmode="tel" required><label data-i18n="form.phone">Telefon</label></div>
+          </div>
+          <div class="f-g"><input type="email" name="email" autocomplete="email" inputmode="email" required><label data-i18n="form.email">E-posta</label></div>
+          <div class="f-g"><textarea rows="5" name="message" required></textarea><label data-i18n="form.msg">Projeniz hakkında kısaca...</label></div>
+          <input class="hp-field" type="text" name="website" tabindex="-1" autocomplete="off">
+          <div class="form-actions">
+            <button type="submit" class="btn-main f-send"><span data-i18n="form.send">Mesaj Gönder ⚡</span></button>
+            <a class="btn-call" href="tel:+905313996689" aria-label="Bizi telefonla arayın"><span data-i18n="form.call">Bizi Arayın 📞</span></a>
+          </div>
+        </form>
+
+        <!-- Düz Google Haritalar — işletme kaydına göre konum -->
+        <div class="map-wrap" data-reveal>
+          <iframe title="ACME MÜHENDİSLİK Konum"
+            src="https://maps.google.com/maps?q=G%C3%9CRSEM%20M%C3%9CHEND%C4%B0SL%C4%B0K%20ankara&t=m&z=15&output=embed&iwloc=near"
+            loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ==================== FOOTER ==================== -->
+<footer>
+  <div class="foot-cols">
+    <div class="foot-brand">
+      <img src="img/logo.png" alt="ACME Mühendislik" loading="lazy">
+      <p data-i18n="foot.slogan">"Elektrik taahhütte güvenin ve kalitenin adı"</p>
+    </div>
+    <div>
+      <h5 data-i18n="foot.pages">Sayfalar</h5>
+      <ul>
+        <li><a href="#top">Anasayfa</a></li>
+        <li><a href="#hakkimizda">Hakkımızda</a></li>
+        <li><a href="#hizmetler">Hizmetlerimiz</a></li>
+        <li><a href="#referanslar">Referanslarımız</a></li>
+        <li><a href="#isler">Yapılan İşler</a></li>
+        <li><a href="#devam">Devam Eden İşler</a></li>
+        <li><a href="projeler.html">Tüm Projeler</a></li>
+        <li><a href="sahadan-kareler.html">Sahadan Kareler</a></li>
+        <li><a href="#iletisim">İletişim</a></li>
+      </ul>
+    </div>
+    <div>
+      <h5 data-i18n="nav.services">Hizmetlerimiz</h5>
+      <ul>
+        <li><a href="#hizmetler">Elektrik Taahhüt</a></li>
+        <li><a href="#hizmetler">Elektrik Proje Çizimi</a></li>
+        <li><a href="#hizmetler">Reaktif Güç Kompanzasyon ile Enerji Verimliliği</a></li>
+        <li><a href="#hizmetler">YG Trafo İşletme ve Bakım Sorumluluğu</a></li>
+      </ul>
+    </div>
+    <div>
+      <h5 data-i18n="foot.contact">İletişim Bilgileri</h5>
+      <ul class="foot-contact">
+        <li><b>📍</b> İvedikköy Mah. İvedik Cad. No:245 D:35 Şahin Plaza, Yenimahalle / Ankara</li>
+        <li><b>✉️</b> <a href="mailto:mail@example.com">mail@example.com</a></li>
+        <li><b>📞</b> <a href="tel:+905313996689">05XX XXX XX XX</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="f-bot">
+    <p>© 2026 Acme Mühendislik — Tüm hakları saklıdır.</p>
+    <p>Elektrik Taahhüt · Proje · Kompanzasyon · YG Trafo</p>
+  </div>
+</footer>
+
+<!-- WhatsApp Hattı -->
+<a class="wa" href="https://wa.me/905313996689" target="_blank" rel="noopener" aria-label="WhatsApp Hattı">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+  <span>WhatsApp Hattı</span>
+</a>
+
+<!-- Proje detay penceresi (kartlara tıklayınca açılır) -->
+<div class="pm" id="projModal" role="dialog" aria-modal="true" aria-labelledby="pmTitle" aria-hidden="true">
+  <div class="pm-box" role="document">
+    <button class="pm-x" aria-label="Kapat">✕</button>
+    <div class="pm-media"><img id="pmImg" src="" alt="" decoding="async"><span class="pm-tag" id="pmClient"></span></div>
+    <div class="pm-body">
+      <h3 class="pm-title" id="pmTitle"></h3>
+      <p class="pm-desc" id="pmDesc"></p>
+      <dl class="pm-meta" id="pmMeta"></dl>
+      <div class="pm-gallery" id="pmGallery" hidden>
+        <h4 class="pm-gtitle"><span data-i18n="modal.gallery">Sahadan Kareler</span></h4>
+        <div class="pm-gstrip" id="pmGstrip"></div>
+      </div>
+      <div class="pm-cta">
+        <button type="button" class="btn-sm btn-sm-main" data-pm-close data-goto="iletisim" data-i18n="modal.quote">Benzer Proje İçin Teklif Al</button>
+        <a class="btn-sm btn-sm-line" href="projeler.html" data-i18n="modal.all">Tüm Projeler ↗</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Sahadan Kareler galeri penceresi (popup, kaydırılabilir) -->
+<div class="pm galmodal" id="galModal" role="dialog" aria-modal="true" aria-label="Sahadan Kareler" aria-hidden="true">
+  <div class="pm-box galmodal-box" role="document">
+    <button class="pm-x" aria-label="Kapat">✕</button>
+    <div class="galmodal-head">
+      <div class="tag" data-i18n="field.tag">Sahadan Kareler</div>
+      <h3 class="pm-title" data-i18n="field.modalTitle">Sahadan Kareler</h3>
+      <p class="galmodal-sub" data-i18n="field.lead">Mühendislerimizin şantiyeden çektiği gerçek fotoğraflar.</p>
+    </div>
+    <div class="galmodal-grid" id="galModalGrid"></div>
+    <div class="field-empty" id="galModalBos" hidden data-i18n="field.empty">Henüz kare eklenmedi. Yönetim panelinden (admin.php → Sahadan Kareler) fotoğraf ekleyebilirsiniz.</div>
+  </div>
+</div>
+
+<!-- Galeri lightbox -->
+<div class="lb" id="lightbox" role="dialog" aria-modal="true" aria-label="Galeri görüntüleyici">
+  <img src="" alt="Galeri görseli">
+  <div class="lb-cap"></div>
+  <button class="lb-x" aria-label="Kapat">✕</button>
+  <button class="lb-prev" aria-label="Önceki">‹</button>
+  <button class="lb-next" aria-label="Sonraki">›</button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script defer src="js/data.js?v=15"></script>
+<script defer src="js/scene.js?v=15"></script>
+<script defer src="js/main.js?v=15"></script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+# =====================================================================
+#  ACME MÜHENDİSLİK — Sunucu Güvenlik Yapılandırması (.htaccess)
+#  Apache 2.4 / Plesk uyumlu. Yalnızca sunucu seviyesi güvenlik;
+#  ön yüz, animasyon ve 3D yapıya dokunmaz.
+# =====================================================================
+
+# ---- Klasör listelemeyi tamamen kapat ----
+Options -Indexes
+Options +FollowSymLinks
+
+# ---- Varsayılan açılış dosyaları ----
+DirectoryIndex index.html index.php
+
+# ---- PHP sürüm/kimlik sızıntısını azalt ----
+<IfModule mod_headers.c>
+    Header always unset X-Powered-By
+    Header unset X-Powered-By
+</IfModule>
+ServerSignature Off
+
+# =====================================================================
+#  1) HASSAS DOSYALARA DIŞARIDAN HTTP ERİŞİMİNİ ENGELLE
+#  Not: Bu kural yalnızca doğrudan HTTP isteklerini engeller.
+#  config.php PHP tarafından require edildiğinde çalışmaya devam eder.
+# =====================================================================
+<FilesMatch "(?i)(^\.env$|^\.env\..*|^\.htaccess$|^\.htpasswd$|^\.git.*|^\.user\.ini$|composer\.(json|lock)$|package(-lock)?\.json$|\.sql$|\.md$|\.log$|\.bak$|\.ini$|^config\.php$|^security\.php$)">
+    Require all denied
+</FilesMatch>
+
+# Nokta ile başlayan gizli dosyalar (ACME/.well-known hariç)
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule "(^|/)\.(?!well-known/)" - [F,L]
+</IfModule>
+
+# =====================================================================
+#  2) MODERN HTTP GÜVENLİK BAŞLIKLARI
+# =====================================================================
+<IfModule mod_headers.c>
+    # MIME tür tahminini engelle
+    Header always set X-Content-Type-Options "nosniff"
+
+    # Clickjacking koruması: sadece kendi kökeni frame'leyebilir
+    Header always set X-Frame-Options "SAMEORIGIN"
+
+    # Referrer bilgisini sınırla
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+    # Gereksiz tarayıcı yeteneklerini kapat
+    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=(), usb=()"
+
+    # HSTS — yalnızca HTTPS üzerinde (1 yıl + alt alan adları)
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" "expr=%{HTTPS} == 'on'"
+
+    # ---- İçerik Güvenlik Politikası (CSP) — genel (index.html vb.) ----
+    # Harici kaynaklar: three.js/GSAP (cdnjs), Lenis (jsdelivr),
+    # Google Fonts, Google Haritalar iframe'i.
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self'; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+
+    # ---- projeler.html / sahadan-kareler.html: satır içi veri-render script'leri ----
+    <FilesMatch "^(projeler|sahadan-kareler)\.html$">
+        Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+    </FilesMatch>
+
+    # ---- admin.php: giriş korumalı + noindex; satır içi stil/olay işleyici ----
+    <Files "admin.php">
+        Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+        Header always set X-Frame-Options "DENY"
+        Header always set X-Robots-Tag "noindex, nofollow"
+    </Files>
+</IfModule>
+
+# =====================================================================
+#  3) HTTPS YÖNLENDİRME (Plesk'te SSL kuruluysa etkinleşir)
+# =====================================================================
+<IfModule mod_rewrite.c>
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+</IfModule>
+
+# =====================================================================
+#  4) İSTEK/YÖNTEM SERTLEŞTİRME
+# =====================================================================
+# İzin verilmeyen HTTP metodlarını reddet (TRACE/TRACK vb.)
+<IfModule mod_rewrite.c>
+    RewriteCond %{REQUEST_METHOD} ^(TRACE|TRACK|DEBUG)$ [NC]
+    RewriteRule ^ - [F]
+</IfModule>
+
+# Yaygın açık/enjeksiyon dosya isteklerini engelle
+<IfModule mod_rewrite.c>
+    RewriteCond %{QUERY_STRING} (\.\./|\.\.\\) [NC,OR]
+    RewriteCond %{QUERY_STRING} (<|%3C).*script.*(>|%3E) [NC,OR]
+    RewriteCond %{QUERY_STRING} (union.*select|concat.*\() [NC]
+    RewriteRule ^ - [F]
+</IfModule>
+
+# =====================================================================
+#  5) STATİK VARLIK ÖNBELLEĞİ (performans; güvenliği etkilemez)
+# =====================================================================
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/jpeg    "access plus 30 days"
+    ExpiresByType image/png     "access plus 30 days"
+    ExpiresByType image/webp    "access plus 30 days"
+    ExpiresByType text/css      "access plus 7 days"
+    ExpiresByType application/javascript "access plus 7 days"
+</IfModule>
+
+# Hata sayfası bilgisini gizle (opsiyonel; Plesk varsayılanı kullanılabilir)
+<IfModule mod_headers.c>
+    Header always set X-Permitted-Cross-Domain-Policies "none"
+</IfModule>
